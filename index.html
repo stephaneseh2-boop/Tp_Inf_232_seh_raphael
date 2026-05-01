@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TP INF232 – Collecte & Analyse Descriptive</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #151820;
+    --card: #1c2030;
+    --border: #2a2f45;
+    --accent: #e8c547;
+    --accent2: #5b8dee;
+    --accent3: #e05c7a;
+    --text: #eef0f8;
+    --muted: #7a82a6;
+    --success: #4ecb8d;
+    --radius: 12px;
+  }
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+font-family: ‘Lora’, Georgia, serif;
+background: var(–bg);
+color: var(–text);
+min-height: 100vh;
+line-height: 1.6;
+}
+
+/* ===== HEADER ===== */
+header {
+background: var(–surface);
+border-bottom: 1px solid var(–border);
+padding: 0 2rem;
+display: flex;
+align-items: center;
+justify-content: space-between;
+position: sticky;
+top: 0;
+z-index: 100;
+height: 64px;
+}
+.logo {
+font-family: ‘Syne’, sans-serif;
+font-weight: 800;
+font-size: 1.15rem;
+letter-spacing: -0.02em;
+color: var(–accent);
+}
+.logo span { color: var(–text); font-weight: 400; }
+.nav-tabs {
+display: flex;
+gap: 0.25rem;
+}
+.nav-tab {
+font-family: ‘DM Mono’, monospace;
+font-size: 0.78rem;
+padding: 0.4rem 1rem;
+border: 1px solid transparent;
+border-radius: 6px;
+cursor: pointer;
+background: none;
+color: var(–muted);
+transition: all 0.2s;
+letter-spacing: 0.03em;
+}
+.nav-tab:hover { color: var(–text); border-color: var(–border); }
+.nav-tab.active {
+background: var(–accent);
+color: #0d0f14;
+font-weight: 500;
+border-color: var(–accent);
+}
+
+/* ===== MAIN LAYOUT ===== */
+main { max-width: 960px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+
+.section { display: none; }
+.section.active { display: block; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform:none; } }
+
+/* ===== TYPOGRAPHY ===== */
+h1 {
+font-family: ‘Syne’, sans-serif;
+font-size: 2rem;
+font-weight: 800;
+line-height: 1.15;
+margin-bottom: 0.4rem;
+letter-spacing: -0.03em;
+}
+h2 {
+font-family: ‘Syne’, sans-serif;
+font-size: 1.25rem;
+font-weight: 700;
+margin-bottom: 1rem;
+letter-spacing: -0.02em;
+}
+.subtitle {
+font-family: ‘DM Mono’, monospace;
+font-size: 0.8rem;
+color: var(–muted);
+margin-bottom: 2rem;
+letter-spacing: 0.05em;
+}
+
+/* ===== CARDS ===== */
+.card {
+background: var(–card);
+border: 1px solid var(–border);
+border-radius: var(–radius);
+padding: 1.75rem;
+margin-bottom: 1.25rem;
+}
+.card-row {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 1.25rem;
+margin-bottom: 1.25rem;
+}
+@media (max-width: 600px) { .card-row { grid-template-columns: 1fr; } }
+
+/* ===== FORM ELEMENTS ===== */
+label {
+display: block;
+font-family: ‘DM Mono’, monospace;
+font-size: 0.75rem;
+color: var(–muted);
+margin-bottom: 0.4rem;
+letter-spacing: 0.05em;
+text-transform: uppercase;
+}
+input, select, textarea {
+width: 100%;
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 8px;
+color: var(–text);
+font-family: ‘Lora’, serif;
+font-size: 0.95rem;
+padding: 0.65rem 0.9rem;
+transition: border-color 0.2s, box-shadow 0.2s;
+outline: none;
+}
+input:focus, select:focus, textarea:focus {
+border-color: var(–accent2);
+box-shadow: 0 0 0 3px rgba(91,141,238,0.15);
+}
+select option { background: var(–surface); }
+textarea { resize: vertical; min-height: 80px; }
+
+/* ===== BUTTONS ===== */
+.btn {
+font-family: ‘Syne’, sans-serif;
+font-weight: 700;
+font-size: 0.9rem;
+padding: 0.7rem 1.6rem;
+border-radius: 8px;
+border: none;
+cursor: pointer;
+transition: all 0.2s;
+letter-spacing: 0.01em;
+display: inline-flex;
+align-items: center;
+gap: 0.5rem;
+}
+.btn-primary { background: var(–accent); color: #0d0f14; }
+.btn-primary:hover { background: #f0d060; transform: translateY(-1px); }
+.btn-danger { background: var(–accent3); color: #fff; }
+.btn-danger:hover { background: #e87090; }
+.btn-secondary { background: var(–surface); color: var(–text); border: 1px solid var(–border); }
+.btn-secondary:hover { border-color: var(–accent2); color: var(–accent2); }
+.btn-success { background: var(–success); color: #0d0f14; }
+
+/* ===== TABLE ===== */
+.table-wrap { overflow-x: auto; border-radius: var(–radius); border: 1px solid var(–border); }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+thead th {
+background: var(–surface);
+font-family: ‘DM Mono’, monospace;
+font-size: 0.72rem;
+text-transform: uppercase;
+letter-spacing: 0.06em;
+color: var(–muted);
+padding: 0.75rem 1rem;
+text-align: left;
+border-bottom: 1px solid var(–border);
+}
+tbody tr { border-bottom: 1px solid var(–border); transition: background 0.15s; }
+tbody tr:hover { background: rgba(255,255,255,0.03); }
+tbody td { padding: 0.75rem 1rem; }
+tbody tr:last-child { border-bottom: none; }
+
+/* ===== STAT CARDS ===== */
+.stats-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+gap: 1rem;
+margin-bottom: 1.5rem;
+}
+.stat-card {
+background: var(–card);
+border: 1px solid var(–border);
+border-radius: var(–radius);
+padding: 1.25rem 1.5rem;
+position: relative;
+overflow: hidden;
+}
+.stat-card::before {
+content: ‘’;
+position: absolute;
+top: 0; left: 0; right: 0;
+height: 3px;
+background: var(–accent);
+}
+.stat-card:nth-child(2)::before { background: var(–accent2); }
+.stat-card:nth-child(3)::before { background: var(–accent3); }
+.stat-card:nth-child(4)::before { background: var(–success); }
+.stat-card:nth-child(5)::before { background: #a87cf5; }
+.stat-card:nth-child(6)::before { background: #f0905a; }
+.stat-label {
+font-family: ‘DM Mono’, monospace;
+font-size: 0.68rem;
+color: var(–muted);
+text-transform: uppercase;
+letter-spacing: 0.06em;
+margin-bottom: 0.5rem;
+}
+.stat-value {
+font-family: ‘Syne’, sans-serif;
+font-size: 1.6rem;
+font-weight: 800;
+color: var(–text);
+line-height: 1;
+}
+
+/* ===== CHART CANVAS ===== */
+.chart-container {
+background: var(–card);
+border: 1px solid var(–border);
+border-radius: var(–radius);
+padding: 1.5rem;
+margin-bottom: 1.25rem;
+position: relative;
+height: 320px;
+}
+.chart-container canvas { max-height: 100%; }
+
+/* ===== BADGES ===== */
+.badge {
+display: inline-block;
+font-family: ‘DM Mono’, monospace;
+font-size: 0.7rem;
+padding: 0.2rem 0.6rem;
+border-radius: 999px;
+background: rgba(232,197,71,0.15);
+color: var(–accent);
+border: 1px solid rgba(232,197,71,0.3);
+letter-spacing: 0.04em;
+}
+
+/* ===== ALERT ===== */
+.alert {
+background: rgba(78,203,141,0.1);
+border: 1px solid rgba(78,203,141,0.3);
+border-radius: 8px;
+padding: 0.8rem 1rem;
+font-family: ‘DM Mono’, monospace;
+font-size: 0.8rem;
+color: var(–success);
+margin-bottom: 1rem;
+display: none;
+}
+.alert.show { display: block; animation: fadeIn 0.2s ease; }
+
+/* ===== EMPTY STATE ===== */
+.empty {
+text-align: center;
+padding: 3rem 2rem;
+color: var(–muted);
+font-family: ‘DM Mono’, monospace;
+font-size: 0.85rem;
+}
+.empty-icon { font-size: 2.5rem; margin-bottom: 1rem; opacity: 0.5; }
+
+/* ===== TOOLBAR ===== */
+.toolbar {
+display: flex;
+align-items: center;
+justify-content: space-between;
+margin-bottom: 1.25rem;
+flex-wrap: wrap;
+gap: 0.75rem;
+}
+.toolbar-left { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+
+/* ===== HOME HERO ===== */
+.hero {
+padding: 2.5rem 0 2rem;
+border-bottom: 1px solid var(–border);
+margin-bottom: 2rem;
+}
+.hero-tag {
+font-family: ‘DM Mono’, monospace;
+font-size: 0.72rem;
+color: var(–accent);
+letter-spacing: 0.1em;
+text-transform: uppercase;
+margin-bottom: 0.75rem;
+}
+.features-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+gap: 1rem;
+margin-top: 1.5rem;
+}
+.feature-card {
+background: var(–card);
+border: 1px solid var(–border);
+border-radius: var(–radius);
+padding: 1.25rem;
+transition: border-color 0.2s;
+}
+.feature-card:hover { border-color: var(–accent2); }
+.feature-icon { font-size: 1.5rem; margin-bottom: 0.75rem; }
+.feature-title { font-family: ‘Syne’, sans-serif; font-weight: 700; margin-bottom: 0.4rem; font-size: 1rem; }
+.feature-desc { font-size: 0.85rem; color: var(–muted); }
+
+/* ===== EXPORT BAR ===== */
+.export-bar {
+display: flex;
+gap: 0.75rem;
+flex-wrap: wrap;
+margin-bottom: 1.5rem;
+}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(–bg); }
+::-webkit-scrollbar-thumb { background: var(–border); border-radius: 3px; }
+</style>
+
+</head>
+<body>
+
+<header>
+  <div class="logo">INF232 <span>EC2</span></div>
+  <nav class="nav-tabs">
+    <button class="nav-tab active" onclick="switchTab('home')">Accueil</button>
+    <button class="nav-tab" onclick="switchTab('collect')">Saisie</button>
+    <button class="nav-tab" onclick="switchTab('data')">Données</button>
+    <button class="nav-tab" onclick="switchTab('analyse')">Analyse</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ====== HOME ====== -->
+
+  <section id="home" class="section active">
+    <div class="hero">
+      <div class="hero-tag">TP INF232 · EC2 · Statistiques</div>
+      <h1>Collecte & Analyse<br>Descriptive des Données</h1>
+      <p class="subtitle">Application de saisie, stockage et visualisation statistique</p>
+      <button class="btn btn-primary" onclick="switchTab('collect')">▶ Commencer la saisie</button>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">📋</div>
+        <div class="feature-title">Saisie de données</div>
+        <div class="feature-desc">Formulaire de collecte flexible : variables quantitatives et qualitatives.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <div class="feature-title">Analyse descriptive</div>
+        <div class="feature-desc">Moyenne, médiane, écart-type, min/max, quartiles automatiques.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📈</div>
+        <div class="feature-title">Visualisations</div>
+        <div class="feature-desc">Histogramme, diagramme en barres, camembert, boîte à moustaches.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💾</div>
+        <div class="feature-title">Export CSV / JSON</div>
+        <div class="feature-desc">Téléchargez vos données pour les exploiter dans d'autres outils.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== COLLECT ====== -->
+
+  <section id="collect" class="section">
+    <h1>Saisie des données</h1>
+    <p class="subtitle">FORMULAIRE DE COLLECTE</p>
+
+```
+<div id="alertCollect" class="alert">✓ Enregistrement ajouté avec succès !</div>
+
+<div class="card">
+  <h2>Nouveau participant</h2>
+  <div class="card-row">
+    <div>
+      <label>Prénom / Identifiant</label>
+      <input type="text" id="f_nom" placeholder="ex : Alice">
+    </div>
+    <div>
+      <label>Âge (années)</label>
+      <input type="number" id="f_age" placeholder="ex : 22" min="1" max="120">
+    </div>
+  </div>
+  <div class="card-row">
+    <div>
+      <label>Genre</label>
+      <select id="f_genre">
+        <option value="">— Sélectionner —</option>
+        <option>Masculin</option>
+        <option>Féminin</option>
+        <option>Autre</option>
+      </select>
+    </div>
+    <div>
+      <label>Niveau d'études</label>
+      <select id="f_niveau">
+        <option value="">— Sélectionner —</option>
+        <option>Lycée</option>
+        <option>Licence</option>
+        <option>Master</option>
+        <option>Doctorat</option>
+        <option>Autre</option>
+      </select>
+    </div>
+  </div>
+  <div class="card-row">
+    <div>
+      <label>Score / Note (/20)</label>
+      <input type="number" id="f_score" placeholder="ex : 14.5" min="0" max="20" step="0.5">
+    </div>
+    <div>
+      <label>Revenu mensuel (€)</label>
+      <input type="number" id="f_revenu" placeholder="ex : 1200" min="0">
+    </div>
+  </div>
+  <div>
+    <label>Commentaire (optionnel)</label>
+    <textarea id="f_comment" placeholder="Observation libre..."></textarea>
+  </div>
+  <br>
+  <button class="btn btn-primary" onclick="addRecord()">＋ Enregistrer</button>
+</div>
+
+<div class="card">
+  <h2>Import CSV</h2>
+  <p style="color:var(--muted);font-size:0.88rem;margin-bottom:1rem;">Colonnes attendues : <code style="background:var(--surface);padding:0.1rem 0.4rem;border-radius:4px;font-family:'DM Mono',monospace;font-size:0.8rem;">nom, age, genre, niveau, score, revenu, commentaire</code></p>
+  <input type="file" id="csvFile" accept=".csv" style="color:var(--muted);">
+  <br><br>
+  <button class="btn btn-secondary" onclick="importCSV()">📂 Importer</button>
+</div>
+```
+
+  </section>
+
+  <!-- ====== DATA ====== -->
+
+  <section id="data" class="section">
+    <h1>Tableau des données</h1>
+    <p class="subtitle">ENREGISTREMENTS COLLECTÉS</p>
+
+```
+<div class="toolbar">
+  <div class="toolbar-left">
+    <span id="countBadge" class="badge">0 entrées</span>
+    <input type="text" id="searchInput" placeholder="Rechercher..." style="width:200px;" oninput="renderTable()">
+  </div>
+  <div style="display:flex;gap:0.5rem;">
+    <button class="btn btn-secondary" onclick="exportCSV()">⬇ CSV</button>
+    <button class="btn btn-secondary" onclick="exportJSON()">⬇ JSON</button>
+    <button class="btn btn-danger" onclick="clearAll()">🗑 Tout vider</button>
+  </div>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Nom</th>
+        <th>Âge</th>
+        <th>Genre</th>
+        <th>Niveau</th>
+        <th>Score</th>
+        <th>Revenu (€)</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody id="dataTableBody"></tbody>
+  </table>
+</div>
+```
+
+  </section>
+
+  <!-- ====== ANALYSE ====== -->
+
+  <section id="analyse" class="section">
+    <h1>Analyse descriptive</h1>
+    <p class="subtitle">STATISTIQUES & VISUALISATIONS</p>
+
+```
+<div id="emptyAnalyse" class="empty">
+  <div class="empty-icon">📉</div>
+  Aucune donnée disponible. Commencez par saisir des données.
+</div>
+
+<div id="analyseContent" style="display:none;">
+
+  <!-- Stats numériques -->
+  <h2 style="margin-bottom:1rem;">Âge — Statistiques</h2>
+  <div class="stats-grid" id="statsAge"></div>
+
+  <h2 style="margin-bottom:1rem;">Score /20 — Statistiques</h2>
+  <div class="stats-grid" id="statsScore"></div>
+
+  <h2 style="margin-bottom:1rem;">Revenu — Statistiques</h2>
+  <div class="stats-grid" id="statsRevenu"></div>
+
+  <!-- Charts -->
+  <h2 style="margin-top:2rem;margin-bottom:1rem;">Histogramme — Âge</h2>
+  <div class="chart-container"><canvas id="chartAge"></canvas></div>
+
+  <h2 style="margin-bottom:1rem;">Histogramme — Score</h2>
+  <div class="chart-container"><canvas id="chartScore"></canvas></div>
+
+  <h2 style="margin-bottom:1rem;">Répartition par Genre</h2>
+  <div class="chart-container" style="height:280px;"><canvas id="chartGenre"></canvas></div>
+
+  <h2 style="margin-bottom:1rem;">Répartition par Niveau d'études</h2>
+  <div class="chart-container"><canvas id="chartNiveau"></canvas></div>
+
+  <h2 style="margin-bottom:1rem;">Tableau de fréquences — Genre</h2>
+  <div class="table-wrap" id="freqTable"></div>
+
+</div>
+```
+
+  </section>
+
+</main>
+
+<script>
+// ============================================================
+// DATA STORE
+// ============================================================
+let records = JSON.parse(localStorage.getItem('inf232_data') || '[]');
+
+function save() {
+  localStorage.setItem('inf232_data', JSON.stringify(records));
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function switchTab(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const tabs = ['home','collect','data','analyse'];
+  document.querySelectorAll('.nav-tab')[tabs.indexOf(id)].classList.add('active');
+  if (id === 'data') renderTable();
+  if (id === 'analyse') renderAnalyse();
+}
+
+// ============================================================
+// COLLECT
+// ============================================================
+function addRecord() {
+  const nom     = document.getElementById('f_nom').value.trim();
+  const age     = parseFloat(document.getElementById('f_age').value);
+  const genre   = document.getElementById('f_genre').value;
+  const niveau  = document.getElementById('f_niveau').value;
+  const score   = parseFloat(document.getElementById('f_score').value);
+  const revenu  = parseFloat(document.getElementById('f_revenu').value);
+  const comment = document.getElementById('f_comment').value.trim();
+
+  if (!nom) { alert('Veuillez saisir un nom / identifiant.'); return; }
+
+  records.push({
+    id: Date.now(),
+    nom, age: isNaN(age) ? null : age,
+    genre, niveau,
+    score: isNaN(score) ? null : score,
+    revenu: isNaN(revenu) ? null : revenu,
+    comment,
+    date: new Date().toLocaleDateString('fr-FR')
+  });
+  save();
+
+  // reset form
+  ['f_nom','f_age','f_score','f_revenu','f_comment'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f_genre').value = '';
+  document.getElementById('f_niveau').value = '';
+
+  const a = document.getElementById('alertCollect');
+  a.classList.add('show');
+  setTimeout(() => a.classList.remove('show'), 2500);
+}
+
+// ============================================================
+// DATA TABLE
+// ============================================================
+function renderTable() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const filtered = records.filter(r =>
+    Object.values(r).join(' ').toLowerCase().includes(q)
+  );
+  document.getElementById('countBadge').textContent = `${filtered.length} entrée${filtered.length !== 1 ? 's' : ''}`;
+  const tbody = document.getElementById('dataTableBody');
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:2rem;color:var(--muted);font-family:'DM Mono',monospace;font-size:0.8rem;">Aucune donnée</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = filtered.map((r, i) => `
+    <tr>
+      <td style="color:var(--muted);font-family:'DM Mono',monospace;font-size:0.75rem;">${i+1}</td>
+      <td><strong>${r.nom}</strong></td>
+      <td>${r.age ?? '—'}</td>
+      <td>${r.genre || '—'}</td>
+      <td>${r.niveau || '—'}</td>
+      <td>${r.score !== null ? r.score : '—'}</td>
+      <td>${r.revenu !== null ? r.revenu.toLocaleString('fr-FR') : '—'}</td>
+      <td><button class="btn btn-danger" style="padding:0.3rem 0.7rem;font-size:0.75rem;" onclick="deleteRecord(${r.id})">✕</button></td>
+    </tr>
+  `).join('');
+}
+
+function deleteRecord(id) {
+  if (!confirm('Supprimer cet enregistrement ?')) return;
+  records = records.filter(r => r.id !== id);
+  save();
+  renderTable();
+}
+
+function clearAll() {
+  if (!confirm('Vider TOUTES les données ?')) return;
+  records = [];
+  save();
+  renderTable();
+}
+
+// ============================================================
+// IMPORTS / EXPORTS
+// ============================================================
+function exportCSV() {
+  if (!records.length) { alert('Aucune donnée à exporter.'); return; }
+  const cols = ['nom','age','genre','niveau','score','revenu','commentaire','date'];
+  const rows = records.map(r => [r.nom,r.age,r.genre,r.niveau,r.score,r.revenu,r.comment,r.date].join(','));
+  download([cols.join(','), ...rows].join('\n'), 'donnees_inf232.csv', 'text/csv');
+}
+
+function exportJSON() {
+  if (!records.length) { alert('Aucune donnée à exporter.'); return; }
+  download(JSON.stringify(records, null, 2), 'donnees_inf232.json', 'application/json');
+}
+
+function download(content, filename, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], { type }));
+  a.download = filename;
+  a.click();
+}
+
+function importCSV() {
+  const file = document.getElementById('csvFile').files[0];
+  if (!file) { alert('Sélectionnez un fichier CSV.'); return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    const lines = e.target.result.trim().split('\n');
+    lines.slice(1).forEach(line => {
+      const [nom, age, genre, niveau, score, revenu, comment] = line.split(',');
+      if (nom) records.push({
+        id: Date.now() + Math.random(),
+        nom: nom.trim(), age: parseFloat(age)||null,
+        genre: genre?.trim()||'', niveau: niveau?.trim()||'',
+        score: parseFloat(score)||null, revenu: parseFloat(revenu)||null,
+        comment: comment?.trim()||'', date: new Date().toLocaleDateString('fr-FR')
+      });
+    });
+    save();
+    alert(`${lines.length - 1} lignes importées.`);
+  };
+  reader.readAsText(file);
+}
+
+// ============================================================
+// STATISTICS HELPERS
+// ============================================================
+function stats(arr) {
+  const a = arr.filter(x => x !== null && !isNaN(x)).map(Number).sort((a,b)=>a-b);
+  if (!a.length) return null;
+  const n = a.length;
+  const mean = a.reduce((s,x)=>s+x,0)/n;
+  const med = n%2===0 ? (a[n/2-1]+a[n/2])/2 : a[Math.floor(n/2)];
+  const variance = a.reduce((s,x)=>s+(x-mean)**2,0)/n;
+  const sd = Math.sqrt(variance);
+  const q1 = a[Math.floor(n/4)];
+  const q3 = a[Math.floor(3*n/4)];
+  return { n, mean, med, sd, min: a[0], max: a[n-1], q1, q3, variance };
+}
+
+function fmt(v, dec=2) {
+  if (v===undefined||v===null) return '—';
+  return typeof v === 'number' ? v.toFixed(dec).replace('.',',') : v;
+}
+
+function renderStats(containerId, s, unit='') {
+  if (!s) { document.getElementById(containerId).innerHTML = `<p style="color:var(--muted);font-family:'DM Mono',monospace;font-size:0.8rem;">Données insuffisantes</p>`; return; }
+  const items = [
+    { label:'N', value: s.n },
+    { label:'Moyenne', value: fmt(s.mean)+unit },
+    { label:'Médiane', value: fmt(s.med)+unit },
+    { label:'Écart-type', value: fmt(s.sd)+unit },
+    { label:'Min', value: fmt(s.min)+unit },
+    { label:'Max', value: fmt(s.max)+unit },
+    { label:'Q1', value: fmt(s.q1)+unit },
+    { label:'Q3', value: fmt(s.q3)+unit },
+  ];
+  document.getElementById(containerId).innerHTML = items.map(it => `
+    <div class="stat-card">
+      <div class="stat-label">${it.label}</div>
+      <div class="stat-value">${it.value}</div>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// CHART HELPERS
+// ============================================================
+const chartInstances = {};
+function destroyChart(id) {
+  if (chartInstances[id]) { chartInstances[id].destroy(); delete chartInstances[id]; }
+}
+
+function histogram(canvasId, data, label, color) {
+  destroyChart(canvasId);
+  if (!data.length) return;
+  const min = Math.min(...data), max = Math.max(...data);
+  const bins = 8;
+  const step = (max - min) / bins || 1;
+  const labels = [];
+  const counts = new Array(bins).fill(0);
+  for (let i = 0; i < bins; i++) labels.push(`${(min+i*step).toFixed(1)}–${(min+(i+1)*step).toFixed(1)}`);
+  data.forEach(v => {
+    let b = Math.min(Math.floor((v - min) / step), bins - 1);
+    counts[b]++;
+  });
+  chartInstances[canvasId] = new Chart(document.getElementById(canvasId), {
+    type: 'bar',
+    data: { labels, datasets: [{ label, data: counts, backgroundColor: color+'cc', borderColor: color, borderWidth: 1 }] },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales: {
+      x:{ ticks:{ color:'#7a82a6', font:{family:'DM Mono',size:10} }, grid:{ color:'#2a2f45' } },
+      y:{ ticks:{ color:'#7a82a6', font:{family:'DM Mono',size:10} }, grid:{ color:'#2a2f45' } }
+    }}
+  });
+}
+
+function pieChart(canvasId, labels, data, colors) {
+  destroyChart(canvasId);
+  chartInstances[canvasId] = new Chart(document.getElementById(canvasId), {
+    type: 'doughnut',
+    data: { labels, datasets: [{ data, backgroundColor: colors, borderColor: '#1c2030', borderWidth: 3 }] },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ labels:{ color:'#eef0f8', font:{family:'DM Mono',size:11} } } } }
+  });
+}
+
+function barChart(canvasId, labels, data, color) {
+  destroyChart(canvasId);
+  chartInstances[canvasId] = new Chart(document.getElementById(canvasId), {
+    type: 'bar',
+    data: { labels, datasets: [{ data, backgroundColor: color+'bb', borderColor: color, borderWidth: 1 }] },
+    options: { indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales: {
+      x:{ ticks:{ color:'#7a82a6', font:{family:'DM Mono',size:10} }, grid:{ color:'#2a2f45' } },
+      y:{ ticks:{ color:'#eef0f8', font:{family:'DM Mono',size:11} }, grid:{ display:false } }
+    }}
+  });
+}
+
+function freq(arr) {
+  const f = {};
+  arr.forEach(v => { if(v) f[v] = (f[v]||0)+1; });
+  return f;
+}
+
+// ============================================================
+// RENDER ANALYSE
+// ============================================================
+function renderAnalyse() {
+  const hasData = records.length > 0;
+  document.getElementById('emptyAnalyse').style.display = hasData ? 'none' : 'block';
+  document.getElementById('analyseContent').style.display = hasData ? 'block' : 'none';
+  if (!hasData) return;
+
+  const ages    = records.map(r=>r.age).filter(v=>v!==null);
+  const scores  = records.map(r=>r.score).filter(v=>v!==null);
+  const revenus = records.map(r=>r.revenu).filter(v=>v!==null);
+
+  renderStats('statsAge',    stats(ages),    '');
+  renderStats('statsScore',  stats(scores),  '/20');
+  renderStats('statsRevenu', stats(revenus), ' €');
+
+  histogram('chartAge',   ages,   'Âge',   '#e8c547');
+  histogram('chartScore', scores, 'Score', '#5b8dee');
+
+  const genreFreq  = freq(records.map(r=>r.genre).filter(Boolean));
+  const niveauFreq = freq(records.map(r=>r.niveau).filter(Boolean));
+
+  pieChart('chartGenre',
+    Object.keys(genreFreq), Object.values(genreFreq),
+    ['#5b8dee','#e05c7a','#4ecb8d','#e8c547']
+  );
+  barChart('chartNiveau',
+    Object.keys(niveauFreq), Object.values(niveauFreq), '#a87cf5'
+  );
+
+  // Freq table
+  const gk = Object.keys(genreFreq);
+  const total = records.length;
+  document.getElementById('freqTable').innerHTML = `
+    <table>
+      <thead><tr><th>Genre</th><th>Effectif</th><th>Fréquence relative</th><th>Fréquence (%)</th></tr></thead>
+      <tbody>
+        ${gk.map(k=>`
+          <tr>
+            <td>${k}</td>
+            <td>${genreFreq[k]}</td>
+            <td>${(genreFreq[k]/total).toFixed(3)}</td>
+            <td>${(genreFreq[k]/total*100).toFixed(1)} %</td>
+          </tr>
+        `).join('')}
+        <tr style="font-weight:bold;border-top:2px solid var(--border);">
+          <td>Total</td><td>${total}</td><td>1,000</td><td>100 %</td>
+        </tr>
+      </tbody>
+    </table>
+  `;
+}
+
+// ============================================================
+// INIT — quelques données de démonstration
+// ============================================================
+if (records.length === 0) {
+  const demo = [
+    {nom:'Alice',age:21,genre:'Féminin',niveau:'Licence',score:16,revenu:800},
+    {nom:'Bob',age:23,genre:'Masculin',niveau:'Master',score:13.5,revenu:1200},
+    {nom:'Chloé',age:20,genre:'Féminin',niveau:'Licence',score:18,revenu:650},
+    {nom:'David',age:25,genre:'Masculin',niveau:'Master',score:11,revenu:1500},
+    {nom:'Emma',age:22,genre:'Féminin',niveau:'Licence',score:15,revenu:900},
+    {nom:'Fabrice',age:28,genre:'Masculin',niveau:'Doctorat',score:17,revenu:2000},
+    {nom:'Grace',age:24,genre:'Féminin',niveau:'Master',score:14,revenu:1100},
+    {nom:'Hugo',age:19,genre:'Masculin',niveau:'Lycée',score:10,revenu:0},
+  ];
+  demo.forEach(d => records.push({id:Date.now()+Math.random(),...d,comment:'',date:new Date().toLocaleDateString('fr-FR')}));
+  save();
+}
+renderTable();
+</script>
+
+</body>
+</html>
